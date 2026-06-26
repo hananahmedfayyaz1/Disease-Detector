@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cure Me — Smart Health Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet"/>
+
+  <style>
+    /* ── VARIABLES & RESET ─────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --orange:      #f97316;
+      --orange-dark: #ea6c08;
+      --orange-lite: #fff7ed;
+      --orange-mid:  #fed7aa;
+      --white:       #ffffff;
+      --off:         #fafaf9;
+      --stone:       #f5f5f4;
+      --border:      #e7e5e4;
+      --text:        #1c1917;
+      --muted:       #78716c;
+      --dim:         #a8a29e;
+      --green:       #16a34a;
+      --red:         #dc2626;
+      --yellow:      #d97706;
+      --body:        'Plus Jakarta Sans', sans-serif;
+      --serif:       'Lora', serif;
+      --radius:      16px;
+      --shadow:      0 4px 24px rgba(0,0,0,0.08);
+      --shadow-lg:   0 8px 40px rgba(0,0,0,0.12);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--body);
+      background: var(--off);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--stone); }
+    ::-webkit-scrollbar-thumb { background: var(--orange-mid); border-radius: 3px; }
+
+    /* ── SPLASH SCREEN ─────────────────────────────────────────── */
+    #splash {
+      position: fixed; inset: 0; z-index: 999;
+      background: var(--white);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 18px;
+      animation: splashOut 0.5s ease 2.2s both;
+    }
+
+    .splash-logo {
+      display: flex; align-items: center; gap: 14px;
+    }
+    .splash-icon {
+      width: 72px; height: 72px; border-radius: 20px;
+      background: var(--orange);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 36px;
+      animation: iconPop 0.6s cubic-bezier(0.34,1.56,0.64,1) 0.3s both;
+      box-shadow: 0 8px 30px rgba(249,115,22,0.4);
+    }
+    .splash-name {
+      font-size: 52px; font-weight: 800; color: var(--text);
+      animation: slideRight 0.5s ease 0.6s both;
+      letter-spacing: -1px;
+    }
+    .splash-name span { color: var(--orange); }
+    .splash-tagline {
+      font-family: var(--serif); font-style: italic;
+      font-size: 17px; color: var(--muted);
+      animation: fadeUp 0.5s ease 1s both;
+    }
+    .splash-bar {
+      width: 200px; height: 3px;
+      background: var(--stone); border-radius: 2px;
+      overflow: hidden;
+      animation: fadeUp 0.4s ease 1.2s both;
+    }
+    .splash-bar-fill {
+      height: 100%; background: var(--orange); border-radius: 2px;
+      animation: fillBar 1.6s ease 0.8s both;
+    }
+
+    /* ── NAV ───────────────────────────────────────────────────── */
+    nav {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 1px 12px rgba(0,0,0,0.06);
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 22px; font-weight: 800; color: var(--text);
+      letter-spacing: -0.5px;
+    }
+    .nav-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: var(--orange);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    .nav-logo span { color: var(--orange); }
+    .nav-tagline {
+      font-family: var(--serif); font-style: italic;
+      font-size: 13px; color: var(--dim);
+    }
+
+    /* ── HERO ──────────────────────────────────────────────────── */
+    .hero {
+      background: linear-gradient(135deg, var(--orange-lite) 0%, var(--white) 60%);
+      padding: 60px 24px 48px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: '✚';
+      position: absolute; right: -20px; top: -20px;
+      font-size: 200px; color: rgba(249,115,22,0.04);
+      pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--orange-lite); border: 1px solid var(--orange-mid);
+      color: var(--orange-dark); border-radius: 20px;
+      padding: 5px 14px; font-size: 12px; font-weight: 600;
+      margin-bottom: 18px; letter-spacing: 0.03em;
+    }
+    .hero h1 {
+      font-size: clamp(28px,5vw,46px); font-weight: 800;
+      color: var(--text); line-height: 1.1; margin-bottom: 12px;
+      letter-spacing: -1px;
+    }
+    .hero h1 em { color: var(--orange); font-style: normal; }
+    .hero p {
+      font-family: var(--serif); font-size: 16px;
+      color: var(--muted); max-width: 480px; margin: 0 auto;
+      line-height: 1.7;
+    }
+
+    /* ── MAIN LAYOUT ───────────────────────────────────────────── */
+    .main { max-width: 900px; margin: 0 auto; padding: 32px 20px 80px; }
+
+    /* ── CARDS ─────────────────────────────────────────────────── */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px;
+      margin-bottom: 20px;
+    }
+    .card-header {
+      display: flex; justify-content: space-between;
+      align-items: flex-start; margin-bottom: 22px;
+    }
+    .card-title {
+      font-size: 11px; font-weight: 700; color: var(--dim);
+      letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px;
+    }
+    .card-heading {
+      font-size: 20px; font-weight: 800; color: var(--text);
+    }
+    .sym-count-badge {
+      background: var(--orange); color: var(--white);
+      font-size: 20px; font-weight: 800;
+      width: 44px; height: 44px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ── SYMPTOM GROUPS ────────────────────────────────────────── */
+    .group-label {
+      font-size: 12px; font-weight: 700; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.08em;
+      margin: 20px 0 10px;
+    }
+    .group-label:first-child { margin-top: 0; }
+    .sym-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .sym-btn {
+      padding: 8px 16px; border-radius: 24px; cursor: pointer;
+      font-family: var(--body); font-size: 13px; font-weight: 500;
+      border: 1.5px solid var(--border);
+      background: var(--white); color: var(--muted);
+      transition: all 0.16s ease; user-select: none;
+    }
+    .sym-btn:hover {
+      border-color: var(--orange);
+      color: var(--orange);
+      background: var(--orange-lite);
+    }
+    .sym-btn.active {
+      border-color: var(--orange);
+      background: var(--orange);
+      color: var(--white);
+      font-weight: 600;
+    }
+
+    /* ── SELECTED BAR ──────────────────────────────────────────── */
+    .selected-bar { display: none; }
+    .selected-bar.show { display: block; }
+    .sel-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .sel-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 13px; border-radius: 20px; font-size: 12px; font-weight: 600;
+      background: var(--orange-lite); color: var(--orange-dark);
+      border: 1px solid var(--orange-mid); cursor: pointer;
+      transition: all 0.15s;
+    }
+    .sel-pill:hover { background: #fee2e2; color: var(--red); border-color: #fca5a5; }
+
+    /* ── ANALYZE BUTTON ────────────────────────────────────────── */
+    .analyze-btn {
+      width: 100%; padding: 18px; border-radius: 14px; border: none;
+      font-family: var(--body); font-size: 17px; font-weight: 700;
+      cursor: pointer; transition: all 0.25s; letter-spacing: -0.3px;
+    }
+    .analyze-btn.ready {
+      background: var(--orange); color: var(--white);
+      box-shadow: 0 6px 24px rgba(249,115,22,0.35);
+    }
+    .analyze-btn.ready:hover {
+      background: var(--orange-dark);
+      box-shadow: 0 8px 30px rgba(249,115,22,0.45);
+      transform: translateY(-1px);
+    }
+    .analyze-btn.disabled {
+      background: var(--stone); color: var(--dim); cursor: not-allowed;
+    }
+
+    /* ── LOADING ───────────────────────────────────────────────── */
+    #loadingSection { display: none; text-align: center; padding: 80px 20px; }
+    #loadingSection.show { display: block; }
+    .loader-ring {
+      width: 52px; height: 52px; border-radius: 50%;
+      border: 4px solid var(--orange-mid);
+      border-top-color: var(--orange);
+      animation: spin 0.85s linear infinite;
+      margin: 0 auto 20px;
+    }
+    .loader-text { font-size: 15px; color: var(--muted); font-family: var(--serif); font-style: italic; }
+
+    /* ── RESULTS SECTION ───────────────────────────────────────── */
+    #resultsSection { display: none; }
+    #resultsSection.show { display: block; animation: fadeUp 0.4s ease both; }
+
+    /* ── DIAGNOSIS CARD ────────────────────────────────────────── */
+    .diagnosis-card {
+      background: var(--white);
+      border: 2px solid var(--orange-mid);
+      border-radius: 20px;
+      padding: 28px;
+      margin-bottom: 20px;
+      position: relative; overflow: hidden;
+    }
+    .diagnosis-card::before {
+      content: ''; position: absolute;
+      top: 0; right: 0; width: 180px; height: 180px;
+      background: radial-gradient(circle, rgba(249,115,22,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .diag-top {
+      display: flex; align-items: flex-start;
+      gap: 16px; margin-bottom: 20px;
+    }
+    .diag-icon {
+      width: 60px; height: 60px; border-radius: 16px;
+      background: var(--orange-lite);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 30px; flex-shrink: 0;
+    }
+    .diag-disease {
+      font-size: 26px; font-weight: 800; color: var(--text);
+      line-height: 1.1; margin-bottom: 6px;
+    }
+    .severity-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 12px; border-radius: 12px; font-size: 12px; font-weight: 700;
+    }
+    .severity-badge.Mild     { background: #dcfce7; color: var(--green); }
+    .severity-badge.Moderate { background: #fef3c7; color: var(--yellow); }
+    .severity-badge.Severe   { background: #fee2e2; color: var(--red); }
+    .severity-badge.Chronic  { background: #ede9fe; color: #7c3aed; }
+
+    .confidence-bar-wrap { margin: 16px 0; }
+    .conf-label {
+      display: flex; justify-content: space-between;
+      font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px;
+    }
+    .conf-track {
+      height: 8px; background: var(--stone); border-radius: 4px; overflow: hidden;
+    }
+    .conf-fill {
+      height: 100%; background: var(--orange); border-radius: 4px;
+      transition: width 1.2s cubic-bezier(0.25,1,0.5,1);
+    }
+
+    .diag-desc {
+      background: var(--off); border-radius: 12px; padding: 14px 16px;
+      font-family: var(--serif); font-size: 15px; color: var(--text);
+      line-height: 1.75; margin-bottom: 12px;
+    }
+    .diag-advice {
+      background: #fff7ed; border-left: 3px solid var(--orange);
+      border-radius: 0 12px 12px 0; padding: 13px 16px;
+      font-size: 14px; color: #9a3412; line-height: 1.65;
+    }
+    .diag-advice strong { display: block; font-size: 11px; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--orange); margin-bottom: 4px; }
+
+    /* ── ACTION BUTTONS ────────────────────────────────────────── */
+    .action-row {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 14px; margin-bottom: 20px;
+    }
+    @media (max-width: 500px) { .action-row { grid-template-columns: 1fr; } }
+
+    .action-btn {
+      padding: 18px 20px; border-radius: 14px; border: none;
+      cursor: pointer; font-family: var(--body); font-size: 15px;
+      font-weight: 700; transition: all 0.2s;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    .action-btn.hospitals {
+      background: var(--orange); color: var(--white);
+      box-shadow: 0 4px 18px rgba(249,115,22,0.3);
+    }
+    .action-btn.hospitals:hover {
+      background: var(--orange-dark);
+      box-shadow: 0 6px 24px rgba(249,115,22,0.4);
+      transform: translateY(-1px);
+    }
+    .action-btn.doctors {
+      background: var(--white); color: var(--orange);
+      border: 2px solid var(--orange);
+    }
+    .action-btn.doctors:hover {
+      background: var(--orange-lite);
+      transform: translateY(-1px);
+    }
+    .btn-icon { font-size: 20px; }
+
+    /* ── SECTION PANEL (hospitals / doctors) ───────────────────── */
+    .panel {
+      display: none; animation: fadeUp 0.35s ease both;
+    }
+    .panel.show { display: block; }
+    .panel-header {
+      display: flex; align-items: center; gap: 12px; margin-bottom: 20px;
+    }
+    .panel-title { font-size: 20px; font-weight: 800; color: var(--text); }
+    .panel-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .back-btn {
+      padding: 6px 14px; border-radius: 20px; border: 1.5px solid var(--border);
+      background: var(--white); color: var(--muted);
+      font-family: var(--body); font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s; margin-left: auto;
+    }
+    .back-btn:hover { border-color: var(--orange); color: var(--orange); }
+
+    /* ── HOSPITAL CARDS ────────────────────────────────────────── */
+    .hosp-grid { display: grid; gap: 14px; }
+    .hosp-card {
+      background: var(--white); border: 1.5px solid var(--border);
+      border-radius: 14px; padding: 18px 20px;
+      display: flex; align-items: center; gap: 16px;
+      transition: all 0.2s; cursor: default;
+      position: relative; overflow: hidden;
+    }
+    .hosp-card.nearest {
+      border-color: var(--orange);
+      box-shadow: 0 4px 20px rgba(249,115,22,0.12);
+    }
+    .nearest-tag {
+      position: absolute; top: 0; right: 0;
+      background: var(--orange); color: var(--white);
+      font-size: 10px; font-weight: 700; padding: 4px 12px;
+      border-radius: 0 14px 0 10px; letter-spacing: 0.06em;
+    }
+    .hosp-emoji {
+      width: 52px; height: 52px; border-radius: 14px;
+      background: var(--orange-lite); font-size: 24px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .hosp-name { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+    .hosp-addr { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+    .hosp-meta { display: flex; gap: 10px; flex-wrap: wrap; }
+    .hosp-tag {
+      font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 10px;
+    }
+    .hosp-tag.dist { background: var(--orange-lite); color: var(--orange-dark); }
+    .hosp-tag.em   { background: #dcfce7; color: var(--green); }
+    .hosp-tag.phone{ background: var(--stone); color: var(--muted); }
+
+    /* ── DOCTOR CARDS ──────────────────────────────────────────── */
+    .doc-grid { display: grid; gap: 14px; }
+    .doc-card {
+      background: var(--white); border: 1.5px solid var(--border);
+      border-radius: 14px; padding: 18px 20px;
+      display: flex; align-items: center; gap: 16px;
+      transition: all 0.2s;
+    }
+    .doc-card:hover { border-color: var(--orange-mid); box-shadow: var(--shadow); }
+    .doc-avatar {
+      width: 52px; height: 52px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--orange-lite), var(--orange-mid));
+      font-size: 22px; display: flex; align-items: center;
+      justify-content: center; flex-shrink: 0;
+    }
+    .doc-name { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+    .doc-spec { font-size: 12px; font-weight: 600; color: var(--orange); margin-bottom: 5px; }
+    .doc-meta { display: flex; flex-wrap: wrap; gap: 8px; }
+    .doc-tag {
+      font-size: 11px; font-weight: 600; padding: 3px 9px;
+      border-radius: 10px; background: var(--stone); color: var(--muted);
+    }
+    .rating-stars { color: #f59e0b; font-size: 11px; }
+
+    /* ── ALSO AVAILABLE ────────────────────────────────────────── */
+    .also-section { margin-top: 20px; }
+    .also-label {
+      font-size: 12px; font-weight: 700; color: var(--dim);
+      text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px;
+    }
+
+    /* ── RESET BTN ─────────────────────────────────────────────── */
+    .reset-btn {
+      width: 100%; margin-top: 10px; padding: 14px;
+      border-radius: 12px; border: 1.5px solid var(--border);
+      background: var(--white); color: var(--muted);
+      font-family: var(--body); font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .reset-btn:hover { border-color: var(--orange); color: var(--orange); }
+
+    /* ── FOOTER ────────────────────────────────────────────────── */
+    footer {
+      text-align: center; padding: 32px 20px;
+      font-size: 12px; color: var(--dim);
+      border-top: 1px solid var(--border);
+    }
+    footer strong { color: var(--orange); }
+
+    /* ── DIVIDER ───────────────────────────────────────────────── */
+    .divider {
+      text-align: center; font-size: 12px; font-weight: 700;
+      color: var(--dim); letter-spacing: 0.08em; text-transform: uppercase;
+      position: relative; margin: 6px 0 20px;
+    }
+    .divider::before, .divider::after {
+      content: ''; position: absolute; top: 50%; width: 40%;
+      height: 1px; background: var(--border);
+    }
+    .divider::before { left: 0; }
+    .divider::after  { right: 0; }
+
+    /* ── ANIMATIONS ────────────────────────────────────────────── */
+    @keyframes fadeUp  { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes spin    { to{transform:rotate(360deg)} }
+    @keyframes iconPop { from{opacity:0;transform:scale(0.4)} to{opacity:1;transform:scale(1)} }
+    @keyframes slideRight { from{opacity:0;transform:translateX(-20px)} to{opacity:1;transform:translateX(0)} }
+    @keyframes fillBar { from{width:0} to{width:100%} }
+    @keyframes splashOut {
+      from{opacity:1;pointer-events:all}
+      to{opacity:0;pointer-events:none;visibility:hidden}
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── SPLASH ────────────────────────────────────────────────────── -->
+<div id="splash">
+  <div class="splash-logo">
+    <div class="splash-icon">🩺</div>
+    <div class="splash-name">Cure<span>Me</span></div>
+  </div>
+  <div class="splash-tagline">Your smart health companion</div>
+  <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+</div>
+
+<!-- ── NAV ──────────────────────────────────────────────────────── -->
+<nav>
+  <div class="nav-logo">
+    <div class="nav-icon">🩺</div>
+    Cure<span>Me</span>
+  </div>
+  <div class="nav-tagline">Smart Health Assistant</div>
+</nav>
+
+<!-- ── HERO ─────────────────────────────────────────────────────── -->
+<div class="hero">
+  <div class="hero-badge">🔒 Private &amp; Secure · Not stored</div>
+  <h1>What symptoms are<br/><em>you experiencing?</em></h1>
+  <p>Select your symptoms below and we'll help you understand what might be wrong and who to see.</p>
+</div>
+
+<!-- ── MAIN ──────────────────────────────────────────────────────── -->
+<div class="main">
+
+  <!-- Symptom Selection -->
+  <div id="symptomSection">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Step 1 — Select Symptoms</div>
+          <div class="card-heading">How are you feeling?</div>
+        </div>
+        <div class="sym-count-badge" id="countBadge">0</div>
+      </div>
+
+      <div class="group-label">🌡️ Fever &amp; General</div>
+      <div class="sym-wrap">
+        <button class="sym-btn" data-s="fever">Fever</button>
+        <button class="sym-btn" data-s="chills">Chills</button>
+        <button class="sym-btn" data-s="sweating">Sweating</button>
+        <button class="sym-btn" data-s="fatigue">Fatigue</button>
+        <button class="sym-btn" data-s="body_ache">Body Ache</button>
+        <button class="sym-btn" data-s="weakness">Weakness</button>
+        <button class="sym-btn" data-s="weight_loss">Weight Loss</button>
+        <button class="sym-btn" data-s="pale_skin">Pale Skin</button>
+      </div>
+
+      <div class="group-label">🫁 Breathing &amp; Chest</div>
+      <div class="sym-wrap">
+        <button class="sym-btn" data-s="cough">Cough</button>
+        <button class="sym-btn" data-s="sore_throat">Sore Throat</button>
+        <button class="sym-btn" data-s="shortness_of_breath">Shortness of Breath</button>
+        <button class="sym-btn" data-s="chest_pain">Chest Pain</button>
+        <button class="sym-btn" data-s="runny_nose">Runny Nose</button>
+        <button class="sym-btn" data-s="sneezing">Sneezing</button>
+      </div>
+
+      <div class="group-label">🧠 Head &amp; Eyes</div>
+      <div class="sym-wrap">
+        <button class="sym-btn" data-s="headache">Headache</button>
+        <button class="sym-btn" data-s="dizziness">Dizziness</button>
+        <button class="sym-btn" data-s="blurred_vision">Blurred Vision</button>
+        <button class="sym-btn" data-s="sensitivity_to_light">Sensitive to Light</button>
+      </div>
+
+      <div class="group-label">🫃 Stomach &amp; Digestion</div>
+      <div class="sym-wrap">
+        <button class="sym-btn" data-s="nausea">Nausea</button>
+        <button class="sym-btn" data-s="vomiting">Vomiting</button>
+        <button class="sym-btn" data-s="diarrhea">Diarrhea</button>
+        <button class="sym-btn" data-s="abdominal_pain">Stomach Pain</button>
+        <button class="sym-btn" data-s="bloating">Bloating</button>
+      </div>
+
+      <div class="group-label">💧 Other</div>
+      <div class="sym-wrap">
+        <button class="sym-btn" data-s="thirst">Excessive Thirst</button>
+        <button class="sym-btn" data-s="frequent_urination">Frequent Urination</button>
+        <button class="sym-btn" data-s="joint_pain">Joint Pain</button>
+        <button class="sym-btn" data-s="rash">Skin Rash</button>
+      </div>
+    </div>
+
+    <!-- Selected symptoms bar -->
+    <div class="card selected-bar" id="selectedBar">
+      <div class="card-title" style="margin-bottom:8px">Your Selected Symptoms</div>
+      <div class="sel-pills" id="selPills"></div>
+    </div>
+
+    <!-- Analyze button -->
+    <button class="analyze-btn disabled" id="analyzeBtn" onclick="runAnalysis()">
+      Select at least 2 symptoms to continue
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div id="loadingSection">
+    <div class="loader-ring"></div>
+    <p class="loader-text" id="loaderMsg">Analyzing your symptoms...</p>
+  </div>
+
+  <!-- Results -->
+  <div id="resultsSection">
+
+    <!-- Diagnosis card -->
+    <div class="diagnosis-card" id="diagCard">
+      <div class="diag-top">
+        <div class="diag-icon" id="diagIcon">🤒</div>
+        <div>
+          <div class="diag-disease" id="diagDisease">—</div>
+          <span class="severity-badge" id="diagSeverity">—</span>
+        </div>
+      </div>
+
+      <div class="confidence-bar-wrap">
+        <div class="conf-label">
+          <span>Match Confidence</span>
+          <span id="confPct">0%</span>
+        </div>
+        <div class="conf-track">
+          <div class="conf-fill" id="confFill" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="diag-desc" id="diagDesc">—</div>
+      <div class="diag-advice">
+        <strong>⚠️ What to do</strong>
+        <span id="diagAdvice">—</span>
+      </div>
+    </div>
+
+    <!-- Action buttons -->
+    <div class="action-row">
+      <button class="action-btn hospitals" onclick="showHospitals()">
+        <span class="btn-icon">🏥</span> Nearby Hospitals
+      </button>
+      <button class="action-btn doctors" onclick="showDoctors()">
+        <span class="btn-icon">👨‍⚕️</span> Find Doctors
+      </button>
+    </div>
+
+    <!-- Hospitals panel -->
+    <div class="panel" id="hospitalPanel">
+      <div class="card">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">🏥 Nearby Hospitals</div>
+            <div class="panel-sub">Sorted by distance from your location</div>
+          </div>
+          <button class="back-btn" onclick="hidePanel('hospitalPanel')">✕ Close</button>
+        </div>
+        <div class="hosp-grid" id="hospGrid">
+          <p style="color:var(--dim);font-size:14px;">Loading hospitals...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Doctors panel -->
+    <div class="panel" id="doctorPanel">
+      <div class="card">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">👨‍⚕️ Recommended Doctors</div>
+            <div class="panel-sub" id="docSpecLabel">Specialists for your condition</div>
+          </div>
+          <button class="back-btn" onclick="hidePanel('doctorPanel')">✕ Close</button>
+        </div>
+        <div class="doc-grid" id="docGrid">
+          <p style="color:var(--dim);font-size:14px;">Loading doctors...</p>
+        </div>
+        <div class="also-section" id="alsoSection" style="display:none">
+          <div class="divider">Also Available</div>
+          <div class="doc-grid" id="alsoGrid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reset -->
+    <button class="reset-btn" onclick="resetApp()">← Start Over</button>
+  </div>
+
+</div>
+
+<!-- ── FOOTER ─────────────────────────────────────────────────────── -->
+<footer>
+  <strong>CureMe</strong> — Smart Health Assistant &nbsp;·&nbsp;
+  ⚠️ For informational purposes only. Always consult a qualified doctor.
+</footer>
+
+<!-- ── JAVASCRIPT ─────────────────────────────────────────────────── -->
+<script>
+  // ── State ──────────────────────────────────────────────────────────
+  let selected = new Set();
+  let diagnosisResult = null;
+
+  const LABELS = {
+    fever:"Fever", cough:"Cough", fatigue:"Fatigue", headache:"Headache",
+    body_ache:"Body Ache", sore_throat:"Sore Throat", chills:"Chills",
+    sweating:"Sweating", nausea:"Nausea", thirst:"Excessive Thirst",
+    frequent_urination:"Frequent Urination", blurred_vision:"Blurred Vision",
+    weight_loss:"Weight Loss", shortness_of_breath:"Shortness of Breath",
+    chest_pain:"Chest Pain", rash:"Skin Rash", joint_pain:"Joint Pain",
+    diarrhea:"Diarrhea", abdominal_pain:"Stomach Pain", runny_nose:"Runny Nose",
+    sneezing:"Sneezing", sensitivity_to_light:"Sensitive to Light",
+    dizziness:"Dizziness", pale_skin:"Pale Skin", vomiting:"Vomiting",
+    bloating:"Bloating", weakness:"Weakness"
+  };
+
+  const DISEASE_ICONS = {
+    "Influenza (Flu)":"🤧","Malaria":"🦟","Diabetes (Type 2)":"🩸",
+    "Pneumonia":"🫁","Dengue Fever":"🦟","Typhoid":"🤢",
+    "Common Cold":"🤧","Migraine":"🧠","Anemia":"🩸","Gastritis":"🫃"
+  };
+
+  // ── Symptom buttons ────────────────────────────────────────────────
+  document.querySelectorAll('.sym-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const s = btn.dataset.s;
+      selected.has(s) ? selected.delete(s) : selected.add(s);
+      btn.classList.toggle('active', selected.has(s));
+      updateSymUI();
+    });
+  });
+
+  function updateSymUI() {
+    const n = selected.size;
+    document.getElementById('countBadge').textContent = n;
+
+    // pills bar
+    const bar = document.getElementById('selectedBar');
+    const pillsDiv = document.getElementById('selPills');
+    if (n > 0) {
+      bar.classList.add('show');
+      pillsDiv.innerHTML = [...selected].map(s =>
+        `<span class="sel-pill" onclick="removeSym('${s}')">${LABELS[s]||s} ✕</span>`
+      ).join('');
+    } else {
+      bar.classList.remove('show');
+    }
+
+    // button
+    const btn = document.getElementById('analyzeBtn');
+    if (n >= 2) {
+      btn.className = 'analyze-btn ready';
+      btn.textContent = `Check My Symptoms (${n} selected)`;
+    } else {
+      btn.className = 'analyze-btn disabled';
+      btn.textContent = n === 0 ? 'Select at least 2 symptoms to continue' : 'Select 1 more symptom';
+    }
+  }
+
+  function removeSym(s) {
+    selected.delete(s);
+    document.querySelector(`.sym-btn[data-s="${s}"]`)?.classList.remove('active');
+    updateSymUI();
+  }
+
+  // ── Run analysis ───────────────────────────────────────────────────
+  async function runAnalysis() {
+    if (selected.size < 2) return;
+
+    document.getElementById('symptomSection').style.display = 'none';
+    const loading = document.getElementById('loadingSection');
+    loading.classList.add('show');
+
+    const msgs = [
+      'Analyzing your symptoms…',
+      'Checking possible conditions…',
+      'Preparing your results…',
+    ];
+    let mi = 0;
+    const timer = setInterval(() => {
+      document.getElementById('loaderMsg').textContent = msgs[mi++ % msgs.length];
+    }, 800);
+
+    try {
+      const res = await fetch('/api/diagnose', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ symptoms: [...selected], patient_pos: [5,0], k: 3 })
+      });
+      const data = await res.json();
+      clearInterval(timer);
+      loading.classList.remove('show');
+
+      if (data.status === 'success') {
+        diagnosisResult = data;
+        renderDiagnosis(data);
+        document.getElementById('resultsSection').classList.add('show');
+      } else {
+        alert(data.error || 'Something went wrong');
+        showSymptoms();
+      }
+    } catch(e) {
+      clearInterval(timer);
+      loading.classList.remove('show');
+      alert('Cannot connect to server. Make sure Flask is running on port 5000.');
+      showSymptoms();
+    }
+  }
+
+  // ── Render diagnosis ───────────────────────────────────────────────
+  function renderDiagnosis(data) {
+    document.getElementById('diagIcon').textContent = DISEASE_ICONS[data.disease] || '🩺';
+    document.getElementById('diagDisease').textContent = data.disease;
+
+    const sev = document.getElementById('diagSeverity');
+    sev.textContent = data.severity;
+    sev.className = `severity-badge ${data.severity}`;
+
+    document.getElementById('diagDesc').textContent = data.description;
+    document.getElementById('diagAdvice').textContent = data.advice;
+
+    const conf = Math.round(data.confidence);
+    document.getElementById('confPct').textContent = conf + '%';
+    setTimeout(() => {
+      document.getElementById('confFill').style.width = conf + '%';
+    }, 200);
+  }
+
+  // ── Hospitals ──────────────────────────────────────────────────────
+  async function showHospitals() {
+    const panel = document.getElementById('hospitalPanel');
+    panel.classList.add('show');
+    panel.scrollIntoView({ behavior:'smooth', block:'start' });
+
+    const grid = document.getElementById('hospGrid');
+    grid.innerHTML = `<p style="color:var(--dim);font-size:14px;">Finding nearest hospitals…</p>`;
+
+    try {
+      const res = await fetch('/api/hospitals', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ patient_pos:[5,0] })
+      });
+      const data = await res.json();
+      if (data.status === 'success') renderHospitals(data.hospitals);
+    } catch(e) {
+      grid.innerHTML = `<p style="color:var(--red);">Could not load hospitals.</p>`;
+    }
+  }
+
+  function renderHospitals(hospitals) {
+    const grid = document.getElementById('hospGrid');
+    grid.innerHTML = hospitals.map(h => `
+      <div class="hosp-card ${h.nearest?'nearest':''}">
+        ${h.nearest ? '<div class="nearest-tag">NEAREST</div>' : ''}
+        <div class="hosp-emoji">🏥</div>
+        <div style="flex:1">
+          <div class="hosp-name">${h.name}</div>
+          <div class="hosp-addr">📍 ${h.address}</div>
+          <div class="hosp-meta">
+            <span class="hosp-tag dist">📏 ${h.distance}</span>
+            ${h.emergency ? '<span class="hosp-tag em">🚨 Emergency</span>' : ''}
+            <span class="hosp-tag phone">📞 ${h.phone}</span>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ── Doctors ────────────────────────────────────────────────────────
+  async function showDoctors() {
+    const panel = document.getElementById('doctorPanel');
+    panel.classList.add('show');
+    panel.scrollIntoView({ behavior:'smooth', block:'start' });
+
+    if (!diagnosisResult) return;
+    const specialty = diagnosisResult.specialty || 'General Physician';
+    document.getElementById('docSpecLabel').textContent = `${specialty} · Best matches for your condition`;
+
+    const grid = document.getElementById('docGrid');
+    grid.innerHTML = `<p style="color:var(--dim);font-size:14px;">Finding doctors…</p>`;
+
+    try {
+      const res = await fetch('/api/doctors', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ specialty })
+      });
+      const data = await res.json();
+      if (data.status === 'success') renderDoctors(data);
+    } catch(e) {
+      grid.innerHTML = `<p style="color:var(--red);">Could not load doctors.</p>`;
+    }
+  }
+
+  function renderDoctors(data) {
+    const grid = document.getElementById('docGrid');
+    grid.innerHTML = data.doctors.map(d => doctorCard(d)).join('');
+
+    const alsoSection = document.getElementById('alsoSection');
+    const alsoGrid = document.getElementById('alsoGrid');
+    if (data.also_available && data.also_available.length > 0) {
+      alsoSection.style.display = 'block';
+      alsoGrid.innerHTML = data.also_available.map(d => doctorCard(d)).join('');
+    } else {
+      alsoSection.style.display = 'none';
+    }
+  }
+
+  function doctorCard(d) {
+    const stars = '★'.repeat(Math.round(d.rating)) + '☆'.repeat(5 - Math.round(d.rating));
+    return `
+      <div class="doc-card">
+        <div class="doc-avatar">👨‍⚕️</div>
+        <div style="flex:1">
+          <div class="doc-name">${d.name}</div>
+          <div class="doc-spec">${d.specialty}</div>
+          <div class="doc-meta">
+            <span class="doc-tag">🏥 ${d.hospital}</span>
+            <span class="doc-tag">📅 ${d.available}</span>
+            <span class="doc-tag">💼 ${d.experience}</span>
+            <span class="doc-tag">💰 ${d.fee}</span>
+            <span class="doc-tag rating-stars">${stars} ${d.rating}</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // ── Helpers ────────────────────────────────────────────────────────
+  function hidePanel(id) {
+    document.getElementById(id).classList.remove('show');
+  }
+
+  function showSymptoms() {
+    document.getElementById('symptomSection').style.display = 'block';
+    document.getElementById('loadingSection').classList.remove('show');
+  }
+
+  function resetApp() {
+    selected.clear();
+    diagnosisResult = null;
+    document.querySelectorAll('.sym-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('resultsSection').classList.remove('show');
+    document.getElementById('hospitalPanel').classList.remove('show');
+    document.getElementById('doctorPanel').classList.remove('show');
+    document.getElementById('confFill').style.width = '0%';
+    showSymptoms();
+    updateSymUI();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
